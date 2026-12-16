@@ -55,3 +55,6 @@ La organización que ofrece el asistente paga. Propuesta: preferir la entrada re
 - `resultados-pruebas-registrados.json`: los 7 conteos manuales (`complete: true`, `approximate: true`).
 - `guia-sustentacion.*`: guía para exponer la calculadora.
 - Pruebas: `node --test calculadora.test.cjs` y `node browser.checks.cjs`.
+
+## Enlace público
+https://asistente-riwi-ia-calculadora-tokens.netlify.app/ (publicada el 2026-12-15; contenido idéntico a `para-netlify/index.html`, salvo un comentario HTML que Netlify agrega).
