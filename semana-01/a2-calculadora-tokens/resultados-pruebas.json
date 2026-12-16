@@ -1,0 +1,70 @@
+{
+  "schema": "resultados-pruebas/v1",
+  "complete": false,
+  "note": "Plantilla: los conteos de referencia están pendientes (null) hasta que el usuario los registre manualmente con un tokenizador web.",
+  "records": [
+    {
+      "id": "caso-1",
+      "label": "Caso 1 — envíos",
+      "text": "¿Hay envíos a Medellín?",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    },
+    {
+      "id": "caso-2",
+      "label": "Caso 2 — presupuesto",
+      "text": "¿Qué opción conviene? ¡Sólo puedo gastar $50.000!",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    },
+    {
+      "id": "caso-3",
+      "label": "Caso 3 — contexto completo",
+      "text": "El catálogo tiene nueve páginas. Mostraste una bici de aluminio y otra de acero. La usaré para ir al trabajo. ¿Cuál me recomiendas?",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    },
+    {
+      "id": "caso-3-recortado",
+      "label": "Caso 3 — contexto recortado",
+      "text": "Mostraste una bici de aluminio y otra de acero. La usaré para ir al trabajo. ¿Cuál me recomiendas?",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    },
+    {
+      "id": "ejemplo-entrada",
+      "label": "Contexto completo del asistente",
+      "text": "[SISTEMA]\nEres el Asistente Riwi IA Responsable, un asistente educativo que ayuda a estudiantes con dudas de JavaScript, HTML y CSS.\n\nInstrucciones:\n- Responde en español, con un tono claro y amable.\n- Explica el concepto con palabras simples y, cuando ayude, con un ejemplo breve.\n- Respeta la privacidad: no pidas datos personales ni información sensible.\n- Si la pregunta no es de JavaScript, HTML o CSS, dilo con amabilidad y sugiere volver al tema.\n\n[HISTORIAL RELEVANTE]\nEstudiante: ¿Para qué sirve console.log?\nAsistente: Sirve para mostrar un valor en la consola del navegador. Es útil para revisar qué hace tu código mientras lo escribes.\n\n[PREGUNTA ACTUAL]\nEstudiante: ¿Qué es una variable en JavaScript? Explicámelo con un ejemplo breve.\n",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    },
+    {
+      "id": "ejemplo-entrada-recortada",
+      "label": "Contexto recortado del asistente",
+      "text": "[SISTEMA]\nEres el Asistente Riwi IA Responsable, un asistente educativo que ayuda a estudiantes con dudas de JavaScript, HTML y CSS.\n\nInstrucciones:\n- Responde en español, con un tono claro y amable.\n- Explica el concepto con palabras simples y, cuando ayude, con un ejemplo breve.\n- Respeta la privacidad: no pidas datos personales ni información sensible.\n- Si la pregunta no es de JavaScript, HTML o CSS, dilo con amabilidad y sugiere volver al tema.\n\n[PREGUNTA ACTUAL]\nEstudiante: ¿Qué es una variable en JavaScript? Explicámelo con un ejemplo breve.\n",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    },
+    {
+      "id": "ejemplo-salida",
+      "label": "Respuesta de ejemplo",
+      "text": "[RESPUESTA DEL ASISTENTE]\nUna variable es un nombre que guarda un valor para que puedas usarlo más adelante en tu programa. En JavaScript se declara con let o const.\n\n- const guarda un valor cuyo nombre no se puede reasignar después.\n- let permite que el nombre reciba un valor nuevo más adelante.\n\nEjemplo:\n\nconst nombre = 'Ana';\nlet edad = 22;\nedad = 23;\nconsole.log(nombre, edad);\n\nAquí nombre siempre apunta a 'Ana', mientras que edad empezó en 22 y luego cambió a 23.\n",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    }
+  ]
+}

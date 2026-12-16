@@ -1,0 +1,14 @@
+[RESPUESTA DEL ASISTENTE]
+Una variable es un nombre que guarda un valor para que puedas usarlo más adelante en tu programa. En JavaScript se declara con let o const.
+
+- const guarda un valor cuyo nombre no se puede reasignar después.
+- let permite que el nombre reciba un valor nuevo más adelante.
+
+Ejemplo:
+
+const nombre = 'Ana';
+let edad = 22;
+edad = 23;
+console.log(nombre, edad);
+
+Aquí nombre siempre apunta a 'Ana', mientras que edad empezó en 22 y luego cambió a 23.

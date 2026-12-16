@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de tokens y costos · Riwi A2</title>
+<style>
+/* Riwi AI public identity tokens (see design/system.md, extract identidad-lovable.json). Source: https://asistente-riwi-ia-responsable.lovable.app/assets/styles-qduMO5L1.css, 2026-12-15 */
+:root{--riwi-background:oklch(15.3% .005 285);--riwi-sidebar:oklch(17.3% .005 285);--riwi-card:oklch(19.4% .006 285);--riwi-muted:oklch(21.5% .006 285);--riwi-accent:oklch(25% .015 285);--riwi-border:oklch(28% .008 285);--riwi-input:oklch(32% .011 285);--riwi-foreground:oklch(94.5% .004 285);--riwi-muted-foreground:oklch(67% .012 285);--riwi-primary:oklch(52.9% .266 284.4);--riwi-primary-foreground:oklch(100% 0 0);--riwi-brand-soft:oklch(73% .16 290);--riwi-banner:oklch(20.2% .017 285);--riwi-ring:oklch(73% .18 290);--riwi-destructive:oklch(74% .155 25);--riwi-success:oklch(79% .15 155);--riwi-warning:oklch(83% .15 85);--riwi-radius:.5rem;
+--font-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Liberation Sans",sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{background:var(--riwi-background);scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--riwi-background);color:var(--riwi-foreground);font-family:var(--font-body);font-size:16px;line-height:1.5;overflow-x:hidden}
+.skip{position:absolute;left:8px;top:-60px;background:var(--riwi-primary);color:var(--riwi-primary-foreground);padding:10px 14px;border-radius:6px;z-index:10}
+.skip:focus{top:8px}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+aside.sidebar{background:var(--riwi-sidebar);border-right:1px solid var(--riwi-border);padding:32px 22px 24px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand-word{font-size:37px;font-weight:800;line-height:1;color:var(--riwi-foreground)}
+.brand-dot,.brand-ai{color:var(--riwi-brand-soft)}
+.brand-ai{font-family:var(--font-mono);font-size:12px;margin-left:6px}
+.caption{color:var(--riwi-muted-foreground);font-size:13px;margin:6px 0 20px}
+.nav-label{color:var(--riwi-muted-foreground);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 6px}
+.nav{display:grid;gap:4px}
+.nav a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid transparent;border-radius:6px;color:var(--riwi-foreground);text-decoration:none;font-size:14px;font-weight:600}
+.nav a:hover{background:var(--riwi-accent)}
+.nav a[aria-current=true]{border-color:var(--riwi-primary);background:var(--riwi-banner)}
+:focus-visible{outline:3px solid var(--riwi-ring);outline-offset:2px}
+main{padding:28px 32px 16px;min-width:0;max-width:1240px}
+h1,h2,h3{margin:0;line-height:1.2;color:var(--riwi-foreground)}
+h1{font-size:28px}h2{font-size:20px;margin-bottom:8px}h3{font-size:16px;margin:12px 0 4px}
+p{margin:6px 0}
+code,.mono{font-family:var(--font-mono);font-size:.9em;overflow-wrap:anywhere}
+.kicker{font-family:var(--font-mono);color:var(--riwi-brand-soft);font-size:13px}
+.banner{background:var(--riwi-banner);border:1px solid var(--riwi-primary);border-radius:var(--riwi-radius);padding:12px 14px;margin:12px 0 20px}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.stack{display:grid;gap:20px;min-width:0}
+section.card{background:var(--riwi-card);border:1px solid var(--riwi-border);border-radius:var(--riwi-radius);padding:18px;min-width:0}
+section.hl{border-color:var(--riwi-primary)}
+label,.lbl{display:block;color:var(--riwi-foreground);font-weight:600;font-size:14px;margin:12px 0 4px}
+input[type=text],input[type=date],select,textarea{width:100%;max-width:100%;min-height:44px;background:var(--riwi-muted);color:var(--riwi-foreground);border:1px solid var(--riwi-input);border-radius:6px;padding:8px 10px;font:inherit;font-family:var(--font-mono);font-size:14px}
+textarea{min-height:88px;resize:vertical;overflow-wrap:anywhere}
+input[aria-invalid=true]{border-color:var(--riwi-destructive);border-width:2px}
+.err{color:var(--riwi-destructive);font-size:14px;font-weight:600;margin:4px 0 0}
+.err:empty{display:none}
+.hint{color:var(--riwi-muted-foreground);font-size:13px}
+.models{display:grid;gap:8px;border:0;padding:0;margin:0;min-width:0}
+.models legend{font-weight:600;font-size:14px;padding:0 0 6px}
+.model{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--riwi-border);background:var(--riwi-muted);padding:10px;border-radius:6px;min-height:44px;cursor:pointer;margin:0}
+.model:has(input:checked){border-color:var(--riwi-primary);background:var(--riwi-banner)}
+.model input{margin-top:4px;width:20px;height:20px;flex:none;accent-color:var(--riwi-primary)}
+.model b{font-family:var(--font-mono);font-size:13px;overflow-wrap:anywhere}
+.model span{min-width:0}
+.model span.p{display:block;color:var(--riwi-muted-foreground);font-size:14px;font-weight:400}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+button{min-height:44px;padding:8px 16px;background:var(--riwi-primary);color:var(--riwi-primary-foreground);border:0;border-radius:6px;font:inherit;font-weight:600;cursor:pointer;max-width:100%}
+button:hover{filter:brightness(1.1)}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--riwi-border);padding:8px;text-align:left;vertical-align:top}
+th{font-size:13px}
+td.n,th.n{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+caption{text-align:left;color:var(--riwi-muted-foreground);font-size:13px;padding-bottom:4px}
+.big{font-family:var(--font-mono);color:var(--riwi-brand-soft);font-size:26px;font-weight:700;overflow-wrap:anywhere}
+.status{border:1px solid var(--riwi-primary);background:var(--riwi-banner);padding:10px 12px;border-radius:var(--riwi-radius);margin-top:10px}
+.status[data-s=exceeds],.status[data-s=reached]{border-color:var(--riwi-warning);border-width:2px}
+.status[data-s=within]{border-color:var(--riwi-success)}
+.status[data-s=invalid]{border-style:dashed;border-color:var(--riwi-muted-foreground)}
+ul{margin:6px 0;padding-left:20px}
+.rec{border-top:1px solid var(--riwi-border);padding:12px 0}
+.rec .name{font-weight:600}
+.pend{display:inline-block;font-family:var(--font-mono);font-size:13px;border:1px solid var(--riwi-muted-foreground);padding:2px 8px;border-radius:999px;color:var(--riwi-muted-foreground)}
+.pend.ok{border-color:var(--riwi-success);color:var(--riwi-success)}
+.approx{border:2px solid var(--riwi-warning);padding:10px 12px;background:var(--riwi-banner);font-weight:600;border-radius:var(--riwi-radius)}
+.tests{padding-left:0}.tests li{font-family:var(--font-mono);font-size:13px;margin:2px 0;list-style:none;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--riwi-border);margin-top:24px;padding:16px 0 24px;color:var(--riwi-muted-foreground);font-size:13px}
+@media (max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .app{display:block}
+  aside.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--riwi-border);padding:16px}
+  .caption{margin-bottom:8px}
+  .nav-label{display:none}
+  .nav{display:flex;flex-wrap:wrap;gap:6px}
+  .nav a{border-color:var(--riwi-border);padding:6px 12px}
+  main{padding:20px 16px 8px}
+}
+@media (max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}h1{font-size:24px}section.card{padding:14px}.big{font-size:22px}button{width:100%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="app">
+<aside class="sidebar" aria-label="Navegación de la calculadora">
+  <div><span class="brand-word">riwi<span class="brand-dot">.</span></span><span class="brand-ai">/ AI</span></div>
+  <p class="caption">Calculadora de tokens · Actividad 2</p>
+  <p class="nav-label">Secciones</p>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#modelo">Modelo y tokens</a>
+    <a href="#resultado">Resultado</a>
+    <a href="#decision">Decisión</a>
+    <a href="#controles">Controles</a>
+    <a href="#contextos">Contextos</a>
+    <a href="#evidencia">Evidencia manual</a>
+    <a href="#fuentes">Fuentes</a>
+  </nav>
+</aside>
+<main id="contenido" tabindex="-1">
+  <p class="kicker">riwi. / AI · herramienta local</p>
+  <h1>Calculadora de tokens y costos</h1>
+  <p>Compara dos modelos de pago, ingresa tokens de entrada y salida por separado y revisa si el gasto cabe en USD 25.</p>
+  <div class="banner" role="note"><strong>Simulación educativa.</strong> Las tarifas son una <strong>captura de precios</strong> del catálogo público (2026-12-15), no un ranking ni una afirmación de despliegue. No es la factura real de Lovable, no envía solicitudes y el tope de USD 25 es una política simulada, no un control de facturación implementado.</div>
+<div class="cols">
+<div class="stack">
+  <section class="card hl" id="modelo" aria-labelledby="h-in">
+    <h2 id="h-in">1 · Modelo y tokens</h2>
+    <fieldset class="models">
+      <legend>Modelo (tarifas por 1 millón de tokens)</legend>
+      <label class="model"><input type="radio" name="model" value="google/gemma-4-31b-it" checked><span><b>google/gemma-4-31b-it</b><span class="p">Entrada USD 0.20 · Salida USD 0.40</span></span></label>
+      <label class="model"><input type="radio" name="model" value="nvidia/nemotron-3-ultra-550b-a55b"><span><b>nvidia/nemotron-3-ultra-550b-a55b</b><span class="p">Entrada USD 0.50 · Salida USD 2.20</span></span></label>
+    </fieldset>
+    <p class="hint" id="price-line"></p>
+    <div class="row2">
+      <div><label for="in-tokens">Tokens de entrada</label><input type="text" id="in-tokens" inputmode="numeric" autocomplete="off" value="800" aria-describedby="err-in"><p class="err" id="err-in" role="alert"></p></div>
+      <div><label for="out-tokens">Tokens de salida</label><input type="text" id="out-tokens" inputmode="numeric" autocomplete="off" value="300" aria-describedby="err-out"><p class="err" id="err-out" role="alert"></p></div>
+    </div>
+    <label for="src-kind">Origen de estos tokens</label>
+    <select id="src-kind">
+      <option value="example">Ejemplo ficticio (valores iniciales)</option>
+      <option value="edited">Editado manualmente, sin fuente</option>
+      <option value="estimate">Estimación propia</option>
+      <option value="web">Tokenizador web (usa la codificación declarada abajo)</option>
+      <option value="usage">Campo usage del proveedor</option>
+    </select>
+    <p class="hint" id="src-label" aria-live="polite"></p>
+    <label for="volume">Consultas a proyectar (volumen)</label>
+    <input type="text" id="volume" inputmode="numeric" autocomplete="off" value="1000" aria-describedby="err-vol"><p class="err" id="err-vol" role="alert"></p>
+    <p class="hint">Un campo vacío no es cero: escribe 0 si realmente quieres cero.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-day">
+    <h2 id="h-day">Escenario diario (opcional)</h2>
+    <p class="hint">Una llamada por consulta. Valores de la demo: 100 usuarios × 5 consultas.</p>
+    <div class="row2">
+      <div><label for="users">Usuarios (entero)</label><input type="text" id="users" inputmode="numeric" value="100" aria-describedby="err-users"><p class="err" id="err-users" role="alert"></p></div>
+      <div><label for="qpu">Consultas por usuario (admite 2.5)</label><input type="text" id="qpu" inputmode="decimal" value="5" aria-describedby="err-qpu"><p class="err" id="err-qpu" role="alert"></p></div>
+    </div>
+    <p id="day-out"></p>
+  </section>
+</div>
+
+<div class="stack">
+  <section class="card hl" id="resultado" aria-labelledby="h-res">
+    <h2 id="h-res">2 · Resultado</h2>
+    <p>Modelo: <code id="r-model"></code></p>
+    <div class="scroll" role="region" aria-label="Costo por llamada" tabindex="0"><table>
+      <caption>Costo por llamada (USD, sin redondeo prematuro)</caption>
+      <thead><tr><th scope="col">Componente</th><th class="n" scope="col">Tokens</th><th class="n" scope="col">Tarifa / 1M</th><th class="n" scope="col">USD</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Entrada</th><td class="n" id="c-in-t">—</td><td class="n" id="c-in-p">—</td><td class="n" id="c-in">—</td></tr>
+        <tr><th scope="row">Salida</th><td class="n" id="c-out-t">—</td><td class="n" id="c-out-p">—</td><td class="n" id="c-out">—</td></tr>
+        <tr><th scope="row">Total por llamada</th><td class="n" colspan="2"></td><td class="n" id="c-tot">—</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Tu volumen: <span id="r-vol">—</span> consultas</h3>
+    <div class="big" id="r-cost">—</div>
+    <div class="status" id="r-status" data-s="invalid" role="status"></div>
+    <div class="scroll" role="region" aria-label="Proyección frente a USD 25" tabindex="0"><table>
+      <caption>Proyección frente a USD 25</caption>
+      <thead><tr><th class="n" scope="col">Consultas</th><th class="n" scope="col">USD total</th><th scope="col">Estado</th></tr></thead>
+      <tbody id="proj"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card" id="decision" aria-labelledby="h-dec">
+    <h2 id="h-dec">3 · Decisión de lanzamiento (propuesta simulada)</h2>
+    <ul>
+      <li><strong>Quién paga:</strong> la organización que ofrece el asistente.</li>
+      <li><strong>Contexto que se conserva:</strong> instrucciones de sistema y seguridad, el último historial relevante y la pregunta actual; se recortan las páginas de catálogo según el caso.</li>
+      <li><strong>Propuesta de entrada:</strong> preferir el contexto recortado (sin el historial previo que no hace falta para entender la pregunta), sujeto a validar el contenido: conserva instrucciones, privacidad y la pregunta actual.</li>
+      <li><strong>Al llegar a USD 25:</strong> bloquear nuevas consultas. En la calculadora es solo una simulación: no es una protección de facturación implementada y no envía solicitudes.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="controles" aria-labelledby="h-test">
+    <h2 id="h-test">4 · Controles del curso</h2>
+    <p class="hint">Tarifas de entrenamiento (no son modelos reales actuales); los modelos reales son los dos de arriba.</p>
+    <div class="scroll" role="region" aria-label="Controles del curso" tabindex="0"><table>
+      <thead><tr><th scope="col">Control</th><th class="n" scope="col">800 / 300 por llamada</th><th class="n" scope="col">1.000 consultas</th><th class="n" scope="col">10.000</th></tr></thead>
+      <tbody id="fx"></tbody>
+    </table></div>
+    <p><button type="button" id="run-tests">Ejecutar pruebas de cálculo</button></p>
+    <ul class="tests" id="test-out" aria-live="polite"></ul>
+  </section>
+</div>
+</div>
+
+<section class="card" id="contextos" aria-labelledby="h-ctx" style="margin-top:20px">
+  <h2 id="h-ctx">5 · Contextos del asistente: completo vs recortado</h2>
+  <p>Consulta de ejemplo: «¿Qué es una variable en JavaScript? Explicámelo con un ejemplo breve.» Son entradas redactadas como propuesta ilustrativa, <strong>no el prompt desplegado</strong> del asistente, y no se ejecutó ningún modelo.</p>
+  <p><strong>Qué se quitó y por qué:</strong> solo la sección <code>[HISTORIAL RELEVANTE]</code> (el intercambio previo sobre <code>console.log</code>), porque no hace falta para interpretar una pregunta independiente sobre variables. Se conservan las instrucciones de <code>[SISTEMA]</code>, la privacidad y la pregunta actual. Los textos copiables están en la sección 6.</p>
+  <p id="cmp-chars" class="hint"></p>
+  <div class="status" id="cmp-status" data-s="invalid" role="status"></div>
+  <p class="hint">La comparación usa solo los conteos que tú registres; el ahorro es una referencia del tokenizador, no una garantía de calidad de la respuesta.</p>
+</section>
+
+<section class="card" id="evidencia" aria-labelledby="h-man" style="margin-top:20px">
+  <h2 id="h-man">6 · Evidencia manual de tokenizador</h2>
+  <p>Cuenta cada texto en un tokenizador web y escribe el número. Los campos empiezan <strong>pendientes</strong> y nada se guarda al recargar: el formulario no estima ningún conteo por ti. Los resultados ya registrados con el tokenizador web están en la sección «Resultados registrados» de abajo. Son 7 conteos: los 3 casos de clase, el caso 3 recortado, el contexto completo y el recortado del asistente y la respuesta de ejemplo (S7, textos ilustrativos).</p>
+  <div class="approx" id="approx" role="note"></div>
+  <div class="row2">
+    <div><label for="m-url">URL del tokenizador usado</label><input type="text" id="m-url" autocomplete="off" placeholder="https://… (solo texto, no se consulta)"></div>
+    <div><label for="m-enc">Codificación o modelo del tokenizador</label><input type="text" id="m-enc" autocomplete="off" placeholder="Verifica cuál usa la página"></div>
+    <div><label for="m-date">Fecha del conteo</label><input type="date" id="m-date"></div>
+  </div>
+  <div id="recs"></div>
+  <p id="m-sum" aria-live="polite" class="status" data-s="invalid"></p>
+  <p><button type="button" id="dl">Descargar JSON de resultados</button></p>
+  <p class="hint">Solo al hacer clic; nada se guarda automáticamente.</p>
+  <p class="err" id="dl-msg" role="status"></p>
+</section>
+
+<section class="card" id="resultados" aria-labelledby="h-regs" style="margin:20px 0 0">
+  <h2 id="h-regs">Resultados registrados (referencia aproximada)</h2>
+  <p>Conteos hechos a mano el 2026-12-15 en <code>https://platform.openai.com/tokenizer</code> con la codificación mostrada como <code>GPT-5.x</code>. No es el tokenizador de Gemma ni de Nemotron: los conteos y los costos derivados son <strong>aproximados</strong>.</p>
+  <table>
+    <caption>Siete conteos de referencia</caption>
+    <thead><tr><th scope="col">Texto</th><th scope="col" class="n">Caracteres</th><th scope="col" class="n">Tokens</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Caso 1 — envíos</th><td class="n">23</td><td class="n">8</td></tr>
+      <tr><th scope="row">Caso 2 — presupuesto</th><td class="n">49</td><td class="n">15</td></tr>
+      <tr><th scope="row">Caso 3 — contexto completo</th><td class="n">131</td><td class="n">33</td></tr>
+      <tr><th scope="row">Caso 3 — recortado</th><td class="n">98</td><td class="n">27</td></tr>
+      <tr><th scope="row">Contexto completo del asistente</th><td class="n">749</td><td class="n">184</td></tr>
+      <tr><th scope="row">Contexto recortado del asistente</th><td class="n">555</td><td class="n">137</td></tr>
+      <tr><th scope="row">Respuesta de ejemplo</th><td class="n">473</td><td class="n">117</td></tr>
+    </tbody>
+  </table>
+  <p class="status" data-s="within">Recortar el historial ahorra 47 tokens de entrada (25.54 %) según estos conteos aproximados. No se probó la calidad de la respuesta con ningún modelo.</p>
+  <table>
+    <caption>Costo aproximado por 1.000 llamadas (USD), salida fija de 117 tokens</caption>
+    <thead><tr><th scope="col">Modelo</th><th scope="col" class="n">Completo</th><th scope="col" class="n">Recortado</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">google/gemma-4-31b-it</th><td class="n">0.0836</td><td class="n">0.0742</td></tr>
+      <tr><th scope="row">nvidia/nemotron-3-ultra-550b-a55b</th><td class="n">0.3494</td><td class="n">0.3259</td></tr>
+    </tbody>
+  </table>
+  <p class="hint">Con 10.000 llamadas: Gemma 0.836 / 0.742; Nemotron 3.494 / 3.259. Todo queda muy por debajo de USD 25.</p>
+</section>
+
+<section class="card" id="fuentes" aria-labelledby="h-src" style="margin:20px 0 0">
+  <h2 id="h-src">Fuentes</h2>
+  <p>Precios por 1M de tokens: catálogo público de OpenRouter, <code>https://openrouter.ai/api/v1/models</code>, captura del 2026-12-15 (texto; la página no consulta la red). Los controles 2/10 y 0.10/0.50 son tarifas de entrenamiento del curso. Estilo adaptado de la identidad pública <code>https://asistente-riwi-ia-responsable.lovable.app</code> (2026-12-15), con fuentes del sistema; no es un clon exacto.</p>
+</section>
+<footer>Herramienta local: no llama a modelos de IA ni a la red, y no es una factura real de Lovable.</footer>
+</main>
+</div>
+
+<script type="application/json" id="plantilla">{
+  "schema": "resultados-pruebas/v1",
+  "complete": false,
+  "note": "Plantilla: los conteos de referencia están pendientes (null) hasta que el usuario los registre manualmente con un tokenizador web.",
+  "records": [
+    {
+      "id": "caso-1",
+      "label": "Caso 1 — envíos",
+      "text": "¿Hay envíos a Medellín?",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    },
+    {
+      "id": "caso-2",
+      "label": "Caso 2 — presupuesto",
+      "text": "¿Qué opción conviene? ¡Sólo puedo gastar $50.000!",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    },
+    {
+      "id": "caso-3",
+      "label": "Caso 3 — contexto completo",
+      "text": "El catálogo tiene nueve páginas. Mostraste una bici de aluminio y otra de acero. La usaré para ir al trabajo. ¿Cuál me recomiendas?",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    },
+    {
+      "id": "caso-3-recortado",
+      "label": "Caso 3 — contexto recortado",
+      "text": "Mostraste una bici de aluminio y otra de acero. La usaré para ir al trabajo. ¿Cuál me recomiendas?",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    },
+    {
+      "id": "ejemplo-entrada",
+      "label": "Contexto completo del asistente",
+      "text": "[SISTEMA]\nEres el Asistente Riwi IA Responsable, un asistente educativo que ayuda a estudiantes con dudas de JavaScript, HTML y CSS.\n\nInstrucciones:\n- Responde en español, con un tono claro y amable.\n- Explica el concepto con palabras simples y, cuando ayude, con un ejemplo breve.\n- Respeta la privacidad: no pidas datos personales ni información sensible.\n- Si la pregunta no es de JavaScript, HTML o CSS, dilo con amabilidad y sugiere volver al tema.\n\n[HISTORIAL RELEVANTE]\nEstudiante: ¿Para qué sirve console.log?\nAsistente: Sirve para mostrar un valor en la consola del navegador. Es útil para revisar qué hace tu código mientras lo escribes.\n\n[PREGUNTA ACTUAL]\nEstudiante: ¿Qué es una variable en JavaScript? Explicámelo con un ejemplo breve.\n",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    },
+    {
+      "id": "ejemplo-entrada-recortada",
+      "label": "Contexto recortado del asistente",
+      "text": "[SISTEMA]\nEres el Asistente Riwi IA Responsable, un asistente educativo que ayuda a estudiantes con dudas de JavaScript, HTML y CSS.\n\nInstrucciones:\n- Responde en español, con un tono claro y amable.\n- Explica el concepto con palabras simples y, cuando ayude, con un ejemplo breve.\n- Respeta la privacidad: no pidas datos personales ni información sensible.\n- Si la pregunta no es de JavaScript, HTML o CSS, dilo con amabilidad y sugiere volver al tema.\n\n[PREGUNTA ACTUAL]\nEstudiante: ¿Qué es una variable en JavaScript? Explicámelo con un ejemplo breve.\n",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    },
+    {
+      "id": "ejemplo-salida",
+      "label": "Respuesta de ejemplo",
+      "text": "[RESPUESTA DEL ASISTENTE]\nUna variable es un nombre que guarda un valor para que puedas usarlo más adelante en tu programa. En JavaScript se declara con let o const.\n\n- const guarda un valor cuyo nombre no se puede reasignar después.\n- let permite que el nombre reciba un valor nuevo más adelante.\n\nEjemplo:\n\nconst nombre = 'Ana';\nlet edad = 22;\nedad = 23;\nconsole.log(nombre, edad);\n\nAquí nombre siempre apunta a 'Ana', mientras que edad empezó en 22 y luego cambió a 23.\n",
+      "reference_count": null,
+      "source": "",
+      "encoding": "",
+      "date": ""
+    }
+  ]
+}</script>
+
+<script id="core">
+/* Pure calculation core: no DOM access. Exposed as globalThis.CostCalculator. */
+(function () {
+  'use strict';
+  var SNAPSHOT_DATE = '2026-12-15';
+  var SNAPSHOT_SOURCE = 'https://openrouter.ai/api/v1/models';
+  var COST_SCALE = 8; /* tokens x (hundredths of USD per 1M) => units of 1e-8 USD */
+  var CAP_USD = 25n;
+  var VOLUMES = [100, 1000, 10000];
+  /* Prices are integers in hundredths of USD per million tokens. */
+  var MODELS = [
+    { id: 'google/gemma-4-31b-it', inputHundredths: 20, outputHundredths: 40, tokenizerHint: /gemma/i },
+    { id: 'nvidia/nemotron-3-ultra-550b-a55b', inputHundredths: 50, outputHundredths: 220, tokenizerHint: /nemotron/i }
+  ];
+  var FIXTURES = {
+    curso: { id: 'curso 2/10', inputHundredths: 200, outputHundredths: 1000 },
+    alterno: { id: 'alterno 0.10/0.50', inputHundredths: 10, outputHundredths: 50 }
+  };
+  var MSG = {
+    empty: 'Campo vacío: escribe un entero (0 es válido solo si lo escribes).',
+    format: 'Debe ser un entero mayor o igual a 0, sin signo, decimales ni notación científica.',
+    big: 'Número fuera del rango de enteros seguros.'
+  };
+
+  function getModel(id) {
+    for (var i = 0; i < MODELS.length; i++) if (MODELS[i].id === id) return MODELS[i];
+    return null;
+  }
+  function parseCount(raw) {
+    var s = raw == null ? '' : String(raw).trim();
+    if (s === '') return { error: MSG.empty };
+    if (!/^\d+$/.test(s)) return { error: MSG.format };
+    if (s.length > 16 || !Number.isSafeInteger(Number(s))) return { error: MSG.big };
+    return { value: BigInt(s), number: Number(s) };
+  }
+  function money(units, scale) { return { units: units, scale: scale }; }
+  function formatMoney(m) {
+    if (!m) return '\u2014';
+    var s = m.units.toString().padStart(m.scale + 1, '0');
+    var int = s.slice(0, s.length - m.scale);
+    var frac = s.slice(s.length - m.scale).replace(/0+$/, '');
+    while (frac.length < 2) frac += '0';
+    return int + '.' + frac;
+  }
+  function capOf(total) {
+    var cap = CAP_USD * 10n ** BigInt(total.scale);
+    if (total.units < cap) return { status: 'within', message: 'Cabe dentro de USD 25 (simulación).' };
+    if (total.units === cap) return { status: 'reached', message: 'Tope de USD 25 alcanzado exactamente: el presupuesto asignado queda agotado y no se aceptan nuevas consultas (política simulada).' };
+    return { status: 'exceeds', message: 'Excede USD 25: recomendación de no lanzar con este volumen; a ese tope se bloquearían nuevas consultas (política simulada).' };
+  }
+  function withCap(total, volume) { return { volume: volume, total: total, cap: total ? capOf(total) : null }; }
+
+  function calculate(o) {
+    var model = o.fixture || getModel(o.modelId);
+    var errors = {};
+    var tin = parseCount(o.inputTokens), tout = parseCount(o.outputTokens), vol = parseCount(o.volume);
+    if (tin.error) errors.inputTokens = tin.error;
+    if (tout.error) errors.outputTokens = tout.error;
+    if (vol.error) errors.volume = vol.error;
+    var perCall = null;
+    if (model && !tin.error && !tout.error) {
+      var ci = money(tin.value * BigInt(model.inputHundredths), COST_SCALE);
+      var co = money(tout.value * BigInt(model.outputHundredths), COST_SCALE);
+      perCall = { input: ci, output: co, total: money(ci.units + co.units, COST_SCALE) };
+    }
+    var projections = VOLUMES.map(function (v) {
+      return withCap(perCall ? money(perCall.total.units * BigInt(v), COST_SCALE) : null, v);
+    });
+    var custom = null;
+    if (perCall && !vol.error) custom = withCap(money(perCall.total.units * vol.value, COST_SCALE), vol.number);
+    return { model: model, errors: errors, perCall: perCall, custom: custom, projections: projections };
+  }
+
+  function dailyScenario(users, queries, perCall) {
+    var errors = {};
+    var u = parseCount(users);
+    if (u.error) errors.users = u.error;
+    var q = String(queries == null ? '' : queries).trim().replace(',', '.');
+    var qm = /^(\d+)(?:\.(\d+))?$/.exec(q);
+    if (q === '') errors.queries = MSG.empty;
+    else if (!qm || q.length > 16) errors.queries = 'Debe ser un número mayor o igual a 0 (admite decimales como 2.5).';
+    if (errors.users || errors.queries) return { errors: errors, calls: null, cost: null };
+    var fd = qm[2] ? qm[2].length : 0;
+    var scaled = BigInt(qm[1] + (qm[2] || '')) * u.value; /* calls x 10^fd */
+    var digits = scaled.toString().padStart(fd + 1, '0');
+    var calls = digits.slice(0, digits.length - fd);
+    var fracPart = fd ? digits.slice(digits.length - fd).replace(/0+$/, '') : '';
+    if (fracPart) calls += '.' + fracPart;
+    var cost = perCall ? money(perCall.total.units * scaled, perCall.total.scale + fd) : null;
+    return { errors: errors, calls: calls, cost: cost };
+  }
+
+  function sourceLabel(kind, encoding) {
+    if (kind === 'example') return 'Valores iniciales: ejemplo ficticio, no conteo propio.';
+    if (kind === 'estimate') return 'Estimación propia, no medida con un tokenizador.';
+    if (kind === 'usage') return 'Tomado del campo usage del proveedor (indica la fuente al reportar).';
+    if (kind === 'web') {
+      return (encoding && String(encoding).trim())
+        ? 'Tokenizador web con codificación declarada: ' + String(encoding).trim() + '.'
+        : 'Tokenizador web sin codificación declarada: declara la codificación antes de afirmar la medición.';
+    }
+    return 'Editado manualmente, sin fuente declarada: no se afirma como medido.';
+  }
+
+  function approximationNotice(encoding, modelId) {
+    var m = getModel(modelId);
+    var e = encoding == null ? '' : String(encoding).trim();
+    if (!e || !m) return true;
+    return !m.tokenizerHint.test(e);
+  }
+
+  function summarizeRecords(records, meta) {
+    var pending = [], invalid = [], counted = 0;
+    records.forEach(function (r) {
+      var s = r.count == null ? '' : String(r.count).trim();
+      if (s === '') pending.push(r.id);
+      else if (parseCount(s).error) invalid.push(r.id);
+      else counted++;
+    });
+    var metaOk = ['url', 'encoding', 'date'].every(function (k) { return meta[k] && String(meta[k]).trim() !== ''; });
+    return { pending: pending, invalid: invalid, counted: counted, total: records.length,
+      complete: pending.length === 0 && invalid.length === 0 && metaOk && records.length > 0 };
+  }
+
+  function buildExport(records, meta, modelId) {
+    var sum = summarizeRecords(records, meta);
+    return {
+      schema: 'resultados-pruebas/v1',
+      complete: sum.complete,
+      approximate: approximationNotice(meta.encoding, modelId),
+      budget_model: modelId,
+      tokenizer_url: (meta.url || '').trim(),
+      records: records.map(function (r) {
+        var p = parseCount(r.count);
+        var has = !p.error;
+        return {
+          id: r.id, label: r.label, text: r.text,
+          reference_count: has ? p.number : null,
+          source: has ? (meta.url || '').trim() : '',
+          encoding: has ? (meta.encoding || '').trim() : '',
+          date: has ? (meta.date || '').trim() : ''
+        };
+      })
+    };
+  }
+
+  /* Full vs reduced context comparison from human reference counts only; never estimates tokens. */
+  function compareContexts(fullRaw, reducedRaw, encoding, modelId) {
+    var f = parseCount(fullRaw), r = parseCount(reducedRaw);
+    var fe = String(fullRaw == null ? '' : fullRaw).trim() === '', re = String(reducedRaw == null ? '' : reducedRaw).trim() === '';
+    if ((f.error && !fe) || (r.error && !re)) return { status: 'invalid', saved: null, percent: null, approximate: true };
+    if (fe || re) return { status: 'pending', saved: null, percent: null, approximate: true };
+    var saved = f.value - r.value, percent = null;
+    if (f.value > 0n) {
+      var abs = saved < 0n ? -saved : saved;
+      var q = (abs * 20000n + f.value) / (2n * f.value); /* percent x 100, half-up */
+      var s = q.toString().padStart(3, '0');
+      percent = (saved < 0n ? '-' : '') + s.slice(0, -2) + '.' + s.slice(-2);
+    }
+    return { status: 'ready', saved: Number(saved), percent: percent, approximate: approximationNotice(encoding, modelId) };
+  }
+
+  function selfTests() {
+    var out = [];
+    function t(name, fn) {
+      try { fn(); out.push({ name: name, ok: true, detail: 'ok' }); }
+      catch (e) { out.push({ name: name, ok: false, detail: String(e && e.message || e) }); }
+    }
+    function eq(a, b) { if (a !== b) throw new Error('esperado ' + b + ', obtenido ' + a); }
+    var base = { inputTokens: '800', outputTokens: '300', volume: '1000' };
+    function run(extra) { return calculate(Object.assign({}, base, extra)); }
+    t('control curso 2/10: 0.0046 por llamada', function () { eq(formatMoney(run({ fixture: FIXTURES.curso }).perCall.total), '0.0046'); });
+    t('control curso 2/10: 1000 consultas = 4.60', function () { eq(formatMoney(run({ fixture: FIXTURES.curso }).custom.total), '4.60'); });
+    t('control curso 2/10: 10000 consultas = 46.00 excede USD 25', function () {
+      var p = run({ fixture: FIXTURES.curso }).projections[2]; eq(formatMoney(p.total), '46.00'); eq(p.cap.status, 'exceeds');
+    });
+    t('control alterno 0.10/0.50: 1000 consultas = 0.23', function () { eq(formatMoney(run({ fixture: FIXTURES.alterno }).custom.total), '0.23'); });
+    t('cambiar de modelo cambia costos', function () {
+      eq(formatMoney(run({ modelId: MODELS[0].id }).custom.total), '0.28');
+      eq(formatMoney(run({ modelId: MODELS[1].id }).custom.total), '1.06');
+    });
+    t('campo vacio no es cero', function () { eq(run({ modelId: MODELS[0].id, volume: '' }).custom, null); });
+    t('cero escrito es valido', function () { eq(formatMoney(run({ modelId: MODELS[0].id, volume: '0' }).custom.total), '0.00'); });
+    t('tope: exactamente USD 25 = agotado', function () {
+      var r = calculate({ fixture: { inputHundredths: 2500, outputHundredths: 0 }, inputTokens: '1000000', outputTokens: '0', volume: '1' });
+      eq(r.custom.cap.status, 'reached');
+    });
+    return out;
+  }
+
+  globalThis.CostCalculator = Object.freeze({
+    SNAPSHOT_DATE: SNAPSHOT_DATE, SNAPSHOT_SOURCE: SNAPSHOT_SOURCE, CAP_USD: 25, VOLUMES: VOLUMES,
+    MODELS: MODELS, FIXTURES: FIXTURES,
+    getModel: getModel, parseCount: parseCount, formatMoney: formatMoney, calculate: calculate,
+    dailyScenario: dailyScenario, sourceLabel: sourceLabel, approximationNotice: approximationNotice,
+    summarizeRecords: summarizeRecords, compareContexts: compareContexts, buildExport: buildExport, selfTests: selfTests
+  });
+})();
+</script>
+
+<script id="ui">
+/* DOM layer. All user-supplied text goes through textContent. */
+(function () {
+  'use strict';
+  var C = globalThis.CostCalculator;
+  var $ = function (id) { return document.getElementById(id); };
+  var template = JSON.parse($('plantilla').textContent);
+  var recordInputs = {};
+
+  function setText(id, text) { $(id).textContent = text; }
+  function usd(m) { return m ? 'USD ' + C.formatMoney(m) : '\u2014'; }
+  function selectedModel() { return C.getModel(document.querySelector('input[name=model]:checked').value); }
+  function field(input, errId, message) {
+    input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    setText(errId, message ? 'Error: ' + message : '');
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function priceText(h) { return 'USD ' + C.formatMoney({ units: BigInt(h), scale: 2 }); }
+
+  function renderCalc() {
+    var model = selectedModel();
+    var r = C.calculate({ modelId: model.id, inputTokens: $('in-tokens').value, outputTokens: $('out-tokens').value, volume: $('volume').value });
+    field($('in-tokens'), 'err-in', r.errors.inputTokens);
+    field($('out-tokens'), 'err-out', r.errors.outputTokens);
+    field($('volume'), 'err-vol', r.errors.volume);
+    setText('price-line', 'Captura ' + C.SNAPSHOT_DATE + ': entrada ' + priceText(model.inputHundredths) + ' y salida ' + priceText(model.outputHundredths) + ' por 1M de tokens.');
+    setText('r-model', model.id);
+    setText('c-in-t', r.errors.inputTokens ? '\u2014' : String(C.parseCount($('in-tokens').value).number));
+    setText('c-out-t', r.errors.outputTokens ? '\u2014' : String(C.parseCount($('out-tokens').value).number));
+    setText('c-in-p', priceText(model.inputHundredths));
+    setText('c-out-p', priceText(model.outputHundredths));
+    setText('c-in', r.perCall ? C.formatMoney(r.perCall.input) : '\u2014');
+    setText('c-out', r.perCall ? C.formatMoney(r.perCall.output) : '\u2014');
+    setText('c-tot', r.perCall ? C.formatMoney(r.perCall.total) : '\u2014');
+    setText('r-vol', r.errors.volume ? '\u2014' : String(C.parseCount($('volume').value).number));
+    setText('r-cost', r.custom ? usd(r.custom.total) : '\u2014');
+    var st = $('r-status');
+    if (r.custom) { st.dataset.s = r.custom.cap.status; setText('r-status', r.custom.cap.message); }
+    else { st.dataset.s = 'invalid'; setText('r-status', 'Sin resultado: corrige los campos marcados. No se calcula ningún costo con datos vacíos o inválidos.'); }
+    var body = $('proj');
+    body.textContent = '';
+    r.projections.forEach(function (p) {
+      var tr = el('tr');
+      tr.appendChild(el('th', 'n', String(p.volume))).setAttribute('scope', 'row');
+      tr.appendChild(el('td', 'n', p.total ? C.formatMoney(p.total) : '\u2014'));
+      var label = !p.cap ? 'Sin cálculo' : p.cap.status === 'within' ? 'Dentro de USD 25' : p.cap.status === 'reached' ? 'Exactamente USD 25: asignado y agotado' : 'Excede USD 25: no lanzar';
+      tr.appendChild(el('td', '', label));
+      body.appendChild(tr);
+    });
+    var d = C.dailyScenario($('users').value, $('qpu').value, r.perCall);
+    field($('users'), 'err-users', d.errors.users);
+    field($('qpu'), 'err-qpu', d.errors.queries);
+    setText('day-out', d.calls == null ? 'Escenario diario: \u2014' : d.calls + ' llamadas al día (una por consulta) \u2192 ' + usd(d.cost) + ' por día.');
+    setText('src-label', C.sourceLabel($('src-kind').value, $('m-enc').value));
+    renderManual();
+  }
+
+  function renderContexts(recs, meta) {
+    var byId = {};
+    recs.forEach(function (r) { byId[r.id] = r; });
+    var full = byId['ejemplo-entrada'], red = byId['ejemplo-entrada-recortada'];
+    var chars = function (t) { return Array.from(t).length; };
+    setText('cmp-chars', 'Texto completo: ' + chars(full.text) + ' caracteres · texto recortado: ' + chars(red.text) + ' caracteres (son caracteres de texto, no tokens).');
+    var c = C.compareContexts(full.count, red.count, meta.encoding, selectedModel().id);
+    var box = $('cmp-status');
+    box.dataset.s = c.status === 'ready' ? 'within' : 'invalid';
+    if (c.status === 'pending') setText('cmp-status', 'Pendiente de conteos: faltan las referencias humanas del contexto completo y del recortado. No se estima ningún token.');
+    else if (c.status === 'invalid') setText('cmp-status', 'Error: revisa los conteos (enteros mayores o iguales a 0).');
+    else setText('cmp-status', 'Ahorro de referencia: ' + c.saved + ' tokens' + (c.percent == null ? ' (porcentaje no definido: el contexto completo tiene 0 tokens)' : ' (' + c.percent + ' %)') + '.' + (c.approximate ? ' Aproximado: la codificación declarada no es la del modelo presupuestado; no garantiza calidad de la respuesta.' : ' No garantiza calidad de la respuesta.'));
+  }
+
+  function renderManual() {
+    var meta = { url: $('m-url').value, encoding: $('m-enc').value, date: $('m-date').value };
+    var recs = collectRecords();
+    var sum = C.summarizeRecords(recs, meta);
+    recs.forEach(function (r) {
+      var n = recordInputs[r.id];
+      var s = r.count.trim();
+      var bad = s !== '' && C.parseCount(s).error;
+      n.input.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      n.status.className = 'pend' + (s !== '' && !bad ? ' ok' : '');
+      n.status.textContent = s === '' ? 'Pendiente de tokenizador' : bad ? 'Error: ' + bad : 'Registrado: ' + C.parseCount(s).number + ' tokens';
+    });
+    renderContexts(recs, meta);
+    var approx = C.approximationNotice(meta.encoding, selectedModel().id);
+    setText('approx', approx
+      ? 'Aproximación: la codificación declarada ' + (meta.encoding.trim() ? '(' + meta.encoding.trim() + ') no coincide con ' : 'está vacía o es desconocida frente a ') + selectedModel().id + '. Los conteos servirían solo como referencia aproximada, no como tokens exactos del modelo.'
+      : 'La codificación declarada coincide con el nombre del modelo; verifica igualmente la página usada.');
+    var box = $('m-sum');
+    box.dataset.s = sum.complete ? 'within' : 'invalid';
+    setText('m-sum', sum.pending.length + ' de ' + sum.total + ' pendientes de tokenizador; ' + sum.counted + ' registrados' + (sum.invalid.length ? '; ' + sum.invalid.length + ' con error' : '') + '. complete: ' + sum.complete + (sum.complete ? '' : ' (faltan conteos o URL, codificación y fecha).'));
+  }
+
+  function collectRecords() {
+    return template.records.map(function (r) {
+      return { id: r.id, label: r.label, text: r.text, count: recordInputs[r.id].input.value };
+    });
+  }
+
+  function buildRecords() {
+    var host = $('recs');
+    template.records.forEach(function (r) {
+      var wrap = el('div', 'rec');
+      wrap.appendChild(el('div', 'name', r.label));
+      var ta = el('textarea', '', r.text);
+      ta.readOnly = true; ta.rows = 3;
+      ta.id = 'ta-' + r.id;
+      ta.setAttribute('aria-label', 'Texto para copiar: ' + r.label);
+      wrap.appendChild(ta);
+      var lab = el('label', '', 'Conteo de tokens (' + r.label + ')');
+      lab.setAttribute('for', 'ct-' + r.id);
+      wrap.appendChild(lab);
+      var input = el('input'); input.type = 'text'; input.id = 'ct-' + r.id;
+      input.setAttribute('inputmode', 'numeric'); input.autocomplete = 'off';
+      wrap.appendChild(input);
+      var status = el('p'); var pill = el('span', 'pend', 'Pendiente de tokenizador');
+      status.appendChild(pill); wrap.appendChild(status);
+      host.appendChild(wrap);
+      recordInputs[r.id] = { input: input, status: pill };
+      input.addEventListener('input', renderManual);
+    });
+  }
+
+  function renderFixtures() {
+    var body = $('fx');
+    [['Curso 2 / 10 USD por 1M', C.FIXTURES.curso], ['Alterno 0.10 / 0.50 USD por 1M', C.FIXTURES.alterno]].forEach(function (f) {
+      var r = C.calculate({ fixture: f[1], inputTokens: '800', outputTokens: '300', volume: '1000' });
+      var big = C.calculate({ fixture: f[1], inputTokens: '800', outputTokens: '300', volume: '10000' });
+      var tr = el('tr');
+      tr.appendChild(el('th', '', f[0])).setAttribute('scope', 'row');
+      tr.appendChild(el('td', 'n', C.formatMoney(r.perCall.total)));
+      tr.appendChild(el('td', 'n', C.formatMoney(r.custom.total)));
+      tr.appendChild(el('td', 'n', C.formatMoney(big.custom.total) + (big.custom.cap.status === 'exceeds' ? ' (excede)' : '')));
+      body.appendChild(tr);
+    });
+  }
+
+  function triggerDownload(name, text) {
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+  }
+  function exportJson() {
+    var data = C.buildExport(collectRecords(), { url: $('m-url').value, encoding: $('m-enc').value, date: $('m-date').value }, selectedModel().id);
+    triggerDownload('resultados-pruebas.json', JSON.stringify(data, null, 2) + '\n');
+    setText('dl-msg', 'JSON generado con complete: ' + data.complete + '.');
+    return data;
+  }
+
+  ['in-tokens', 'out-tokens', 'volume', 'users', 'qpu', 'm-url', 'm-enc', 'm-date'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      if ((id === 'in-tokens' || id === 'out-tokens') && $('src-kind').value === 'example') $('src-kind').value = 'edited';
+      renderCalc();
+    });
+  });
+  $('src-kind').addEventListener('change', renderCalc);
+  document.querySelectorAll('input[name=model]').forEach(function (n) { n.addEventListener('change', renderCalc); });
+  $('dl').addEventListener('click', exportJson);
+  $('run-tests').addEventListener('click', function () {
+    var list = $('test-out'); list.textContent = '';
+    var res = C.selfTests();
+    res.forEach(function (t) { list.appendChild(el('li', '', (t.ok ? 'PASA ' : 'FALLA ') + t.name + (t.ok ? '' : ' — ' + t.detail))); });
+    list.appendChild(el('li', '', res.filter(function (t) { return t.ok; }).length + ' de ' + res.length + ' pruebas de cálculo pasan (no son los conteos manuales).'));
+  });
+
+  function markNav() {
+    var h = location.hash || '#modelo';
+    document.querySelectorAll('.nav a').forEach(function (a) { if (a.getAttribute('href') === h) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  window.addEventListener('hashchange', markNav);
+  markNav();
+  buildRecords();
+  renderFixtures();
+  renderCalc();
+  /* Debug hook only: no credentials or secrets. */
+  window.CalculatorApp = { renderCalc: renderCalc, exportJson: exportJson, triggerDownload: triggerDownload };
+})();
+</script>
+</body>
+</html>

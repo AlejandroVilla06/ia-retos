@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Guía de sustentación: calculadora de tokens</title><style>:root{--riwi-background:oklch(15.3% .005 285);--riwi-sidebar:oklch(17.3% .005 285);--riwi-card:oklch(19.4% .006 285);--riwi-muted:oklch(21.5% .006 285);--riwi-accent:oklch(25% .015 285);--riwi-border:oklch(28% .008 285);--riwi-input:oklch(32% .011 285);--riwi-foreground:oklch(94.5% .004 285);--riwi-muted-foreground:oklch(67% .012 285);--riwi-primary:oklch(52.9% .266 284.4);--riwi-primary-foreground:oklch(100% 0 0);--riwi-brand-soft:oklch(73% .16 290);--riwi-banner:oklch(20.2% .017 285);--riwi-ring:oklch(73% .18 290);--riwi-destructive:oklch(74% .155 25);--riwi-success:oklch(79% .15 155);--riwi-warning:oklch(83% .15 85);--riwi-radius:.5rem}
+@page{size:A4;margin:16mm 15mm}
+body{background:#fff;color:#1a1a1f;font:11pt/1.45 -apple-system,"Segoe UI",Roboto,Arial,"Liberation Sans",sans-serif;margin:0 auto;max-width:190mm}
+h1{font-size:18pt;color:var(--riwi-primary);margin:0 0 8pt}
+h2{font-size:13.5pt;color:var(--riwi-primary);border-bottom:1.5px solid var(--riwi-brand-soft);padding-bottom:2pt;margin:16pt 0 6pt;break-after:avoid}
+h3{font-size:12pt;margin:10pt 0 4pt;break-after:avoid}
+code{font:10pt ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;background:#f1f0f7;padding:0 2pt;overflow-wrap:anywhere}
+blockquote{margin:6pt 0;padding:6pt 10pt;border-left:4px solid var(--riwi-primary);background:#f4f2fc;font-weight:600}
+table{border-collapse:collapse;width:100%;margin:6pt 0;font-size:10.5pt;break-inside:auto}
+tr{break-inside:avoid}thead{display:table-header-group}
+th,td{border:1px solid #c9c6d6;padding:3pt 5pt;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#ece9f8}
+ul,ol{margin:4pt 0;padding-left:18pt}p{margin:4pt 0}
+.card{break-before:page;break-inside:avoid;border:2px solid var(--riwi-primary);border-radius:8px;padding:4pt 12pt 8pt}
+.card h2{margin-top:6pt}</style></head><body>
+<h1>Guía de sustentación: calculadora de tokens (Actividad 2)</h1>
+<p><strong>Ruta estimada: 5–7 minutos, sin ensayar</strong> (es un cálculo de lectura en voz alta, no un tiempo medido). Sigue las 7 secciones del menú de la página, en orden. Estado: los <strong>7 conteos manuales ya están registrados</strong> (GPT-5.x, 2026-12-15, aproximados), en la tabla «Resultados registrados».</p>
+<h2>Antes de hablar: la limitación que más van a preguntar</h2>
+<blockquote><strong>«Pero si no son los mismos modelos, ¿qué?»</strong></blockquote>
+<table><thead><tr><th>Qué</th><th>Respuesta corta</th></tr></thead><tbody>
+<tr><td>El problema</td><td>Un tokenizador web (por ejemplo el de OpenAI) <strong>no cuenta los tokens exactos de Gemma 4 ni de Nemotron 3 Ultra</strong>. El mismo texto puede dar números distintos en tokenizadores distintos.</td></tr>
+<tr><td>Lo que dice el curso</td><td>«Si no corresponde al modelo que quieren presupuestar, marquen el conteo como aproximado.»</td></tr>
+<tr><td>Qué se marca aproximado</td><td><strong>Todo el escenario de costo</strong>, no solo el conteo de referencia: si los tokens son aproximados, el costo por llamada y las proyecciones también.</td></tr>
+<tr><td>Qué se anota</td><td>URL de la herramienta, <strong>codificación o modelo que la página muestre</strong>, fecha y número.</td></tr>
+<tr><td>Lo que NO se afirma</td><td>Que dos nombres «parecidos» o el mismo proveedor implican la misma codificación. Solo se dice «misma codificación» si la página lo muestra tal cual.</td></tr>
+<tr><td>Para ser exacto</td><td>Haría falta el tokenizador del propio modelo o el campo <code>usage</code> de una llamada real. <strong>No es requisito</strong> de la actividad: no exige llamadas de pago ni construir un tokenizador.</td></tr>
+</tbody></table>
+<p><strong>Frase para decir:</strong> «El conteo viene de otra herramienta, por eso lo presento como aproximado, y el costo que sale de él también. Sirve para comparar órdenes de magnitud y decidir; no es lo que facturaría cada modelo.»</p>
+<p>La página muestra un aviso de aproximación cuando la codificación escrita no coincide con el modelo elegido. <strong>Dilo igual en voz alta</strong> para el escenario completo.</p>
+<h2>Preparación (1 minuto, sin hablar)</h2>
+<ul>
+<li>Abre <code>index.html</code> (o tu enlace de Netlify, si ya lo subiste). Valores por defecto: <strong>800 de entrada, 300 de salida, 1000 consultas, Gemma 4</strong>.</li>
+<li>Esos 800/300 son un <strong>ejemplo FICTICIO</strong>. No son tus conteos.</li>
+<li>Tarifas congeladas (captura de OpenRouter, 15 dic 2026): son precios de referencia, <strong>no la factura real de Lovable</strong>.</li>
+</ul>
+<table><thead><tr><th>Modelo</th><th>Entrada USD/1M</th><th>Salida USD/1M</th></tr></thead><tbody>
+<tr><td><code>google/gemma-4-31b-it</code></td><td>0.20</td><td>0.40</td></tr>
+<tr><td><code>nvidia/nemotron-3-ultra-550b-a55b</code></td><td>0.50</td><td>2.20</td></tr>
+</tbody></table>
+<h2>Sección 1 · Modelo y tokens (≈1 min)</h2>
+<ul>
+<li><strong>En pantalla:</strong> dos modelos para elegir, campos «Tokens de entrada» y «Tokens de salida», «Origen de estos tokens» y «Consultas a proyectar». Debajo, el escenario diario opcional.</li>
+<li><strong>Señalá:</strong> el modelo marcado (Gemma), los dos campos 800 y 300, y el selector de origen (dice «Ejemplo ficticio»).</li>
+<li><strong>Podés decir:</strong> «Elegí dos modelos de pago con su fuente, fecha y tarifa. Entrada y salida van separadas porque se cobran a precios distintos. Los 800 y 300 son un ejemplo ficticio hasta tener mis conteos.»</li>
+<li><strong>Qué significa:</strong> un <strong>token</strong> es un trozo de texto (no una palabra). El precio es <strong>por millón de tokens</strong>, no por consulta. Entrada = instrucciones + historial relevante + pregunta. Salida = la respuesta del modelo; puede variar, no hay proporción fija entrada/salida.</li>
+<li><strong>Campo vacío vs. 0:</strong> borra la entrada: el resultado muestra <strong>—</strong> (no calcula). Escribe 0: es válido y calcula. Un campo vacío no se convierte en cero en silencio.</li>
+</ul>
+<h2>Sección 2 · Resultado (≈1,5 min)</h2>
+<ul>
+<li><strong>En pantalla:</strong> tabla de costo por llamada y proyección frente a USD 25.</li>
+<li><strong>Señalá:</strong> las filas Entrada, Salida y «Total por llamada»; luego la tabla de 100 / 1.000 / 10.000.</li>
+<li><strong>Podés decir:</strong> «Gemma: 800 × 0.20 / 1M = 0.00016 de entrada; 300 × 0.40 / 1M = 0.00012 de salida. Total 0.00028 por llamada.»</li>
+<li><strong>Qué significa:</strong> el costo total es <strong>entrada + salida</strong>, no solo un precio unitario.</li>
+</ul>
+<table><thead><tr><th>Consultas</th><th>Gemma 4 (800/300)</th><th>Nemotron 3 Ultra (800/300)</th></tr></thead><tbody>
+<tr><td>Por llamada</td><td>USD 0.00028</td><td>USD 0.00106 (0.0004 + 0.00066)</td></tr>
+<tr><td>100</td><td>0.028</td><td>0.106</td></tr>
+<tr><td>1.000</td><td>0.28</td><td>1.06</td></tr>
+<tr><td>10.000</td><td>2.80</td><td>10.60</td></tr>
+</tbody></table>
+<p>Ambos caben en USD 25 a 10.000 consultas. <strong>Todo aproximado</strong> (ver la limitación de arriba).</p>
+<p><strong>Escenario diario (opcional):</strong> 100 usuarios × 5 consultas = 500 llamadas/día → Gemma USD 0.14 al día; Nemotron USD 0.53.</p>
+<h2>Sección 3 · Decisión de lanzamiento (≈1 min)</h2>
+<ul>
+<li><strong>En pantalla:</strong> cuatro viñetas: quién paga, qué contexto se conserva, propuesta de entrada y qué pasa al llegar a USD 25.</li>
+<li><strong>Señalá:</strong> «Quién paga» y «Al llegar a USD 25».</li>
+<li><strong>Podés decir:</strong> «Paga la organización que ofrece el asistente. Recomiendo bloquear nuevas consultas al llegar a USD 25. Es una política simulada: la calculadora no cobra ni bloquea nada.»</li>
+<li><strong>Demo del tope:</strong> elige <strong>Nemotron</strong>, deja 800/300 y cambia el volumen a <strong>30000</strong>: da <strong>USD 31.80, mayor que 25</strong>. Luego <strong>restaura 1000</strong>. (Con Gemma, 30.000 llamadas serían USD 8.40.)</li>
+<li><strong>Qué significa:</strong> USD 25 es el presupuesto. «Bloquear» es una recomendación; no hay facturación ni bloqueo configurados. La calculadora es un escenario de costo fuera de línea, no el control de un chatbot desplegado.</li>
+</ul>
+<h2>Sección 4 · Controles del curso (≈1 min)</h2>
+<ul>
+<li><strong>En pantalla:</strong> tabla de controles con tarifas de entrenamiento y botón «Ejecutar pruebas de cálculo».</li>
+<li><strong>Señalá:</strong> fila 2/10 y fila 0.10/0.50, y luego el botón.</li>
+<li><strong>Podés decir:</strong> «Con tarifas de clase 2/10, 800/300 da 0.0046 por llamada y USD 4.60 por 1.000. Con 0.10/0.50, USD 0.23 por 1.000.»</li>
+<li><strong>Por qué 4.60 y no 0.28:</strong> porque son <strong>tarifas distintas</strong> (2/10 frente a 0.20/0.40), no un error. Son números de entrenamiento, no modelos reales.</li>
+<li><strong>Qué significa:</strong> confirma que el cálculo da los resultados esperados por el curso. El botón corre pruebas de cálculo internas; no demuestra viabilidad real de un lanzamiento.</li>
+</ul>
+<h2>Sección 5 · Contextos (≈45 s)</h2>
+<ul>
+<li><strong>En pantalla:</strong> explicación de contexto completo frente a recortado; texto del ahorro.</li>
+<li><strong>Señalá:</strong> «Qué se quitó y por qué».</li>
+<li><strong>Podés decir:</strong> «Preparé dos versiones del mismo contexto del asistente. El completo tiene 749 caracteres; el recortado, 555. Son <strong>caracteres, no tokens</strong>.»</li>
+<li><strong>Qué significa:</strong> al recortado solo se le quitó el historial previo sobre <code>console.log</code>; conserva instrucciones de sistema, privacidad y la pregunta. Es una propuesta; <strong>no se probó la calidad de la respuesta</strong> con ningún modelo. Dos contextos = comparar cuánto se ahorra al recortar.</li>
+<li>La comparación del formulario dice <strong>«Pendiente de conteos»</strong> hasta que se escriban ambos números; con 0 en el completo no divide. Con los reales: 184 → 137, ahorro 47 tokens (25.54 %).</li>
+</ul>
+<h2>Sección 6 · Evidencia manual (≈1 min)</h2>
+<ul>
+<li><strong>En pantalla:</strong> URL, codificación, fecha, 7 registros, botón «Descargar JSON»; más abajo, la tabla «Resultados registrados».</li>
+<li><strong>Señalá:</strong> la tabla «Resultados registrados» (8, 15, 33, 27, 184, 137, 117 tokens) y el aviso de aproximación.</li>
+<li><strong>Podés decir:</strong> «Conté los 7 textos a mano en el tokenizador web de OpenAI (GPT-5.x, 15 dic 2026): 8, 15, 33, 27, 184, 137 y 117 tokens. Son aproximados para Gemma y Nemotron.»</li>
+<li><strong>Qué significa:</strong> los 7 son 3 casos, el caso 3 recortado, mis dos contextos y la respuesta de ejemplo; <strong>no son 7 tareas aparte</strong>. No hay que construir un tokenizador ni pagar una API.</li>
+<li><strong>Guardado:</strong> la página <strong>no guarda</strong> lo escrito (sin <code>localStorage</code>); al recargar se pierde. Descarga el JSON antes de cerrar. <code>complete: false</code> = no terminado. El JSON <strong>no actualiza solo</strong> el sitio publicado.</li>
+<li><strong>Herramienta:</strong> <code>https://platform.openai.com/tokenizer</code>, con tu propio navegador y cuenta si pide algo. Puede no ofrecer la opción de codificación que esperas: anota <strong>lo que veas</strong> (captura de pantalla si no es claro) y usa la misma herramienta para todas las comparaciones.</li>
+</ul>
+<h3>Los cuatro textos oficiales (copiar tal cual)</h3>
+<ol>
+<li><code>¿Hay envíos a Medellín?</code></li>
+<li><code>¿Qué opción conviene? ¡Sólo puedo gastar $50.000!</code></li>
+<li><code>El catálogo tiene nueve páginas. Mostraste una bici de aluminio y otra de acero. La usaré para ir al trabajo. ¿Cuál me recomiendas?</code></li>
+<li>(caso 3 recortado) <code>Mostraste una bici de aluminio y otra de acero. La usaré para ir al trabajo. ¿Cuál me recomiendas?</code></li>
+</ol>
+<p>El contexto completo, el recortado y la respuesta de ejemplo se copian desde los cuadros de la sección 6 de la página (no se repiten aquí).</p>
+<h2>Sección 7 · Fuentes (≈30 s)</h2>
+<ul>
+<li><strong>En pantalla:</strong> fuentes de precios, tarifas de entrenamiento y estilo.</li>
+<li><strong>Señalá:</strong> <code>openrouter.ai/api/v1/models</code> y la fecha.</li>
+<li><strong>Podés decir:</strong> «Precios de OpenRouter capturados el 15 de diciembre de 2026. Son de referencia, no la factura de Lovable. La página es HTML estático: no llama a ninguna API ni a un modelo.»</li>
+<li><strong>Qué significa:</strong> los precios pueden cambiar; el modelo real de Lovable <strong>no lo sé</strong> y no lo afirmo.</li>
+</ul>
+<h2>Preguntas probables del profesor</h2>
+<table><thead><tr><th>Pregunta</th><th>Respuesta concreta</th></tr></thead><tbody>
+<tr><td>¿Por qué se cobra por millón de tokens?</td><td>Es la unidad de los proveedores; el costo por consulta sale de multiplicar tokens × tarifa / 1.000.000.</td></tr>
+<tr><td>¿Entrada y salida cuestan igual?</td><td>No: Gemma 0.20 vs 0.40; Nemotron 0.50 vs 2.20. Por eso van separadas.</td></tr>
+<tr><td>¿Y el costo total?</td><td>Entrada + salida por llamada (0.00028 en Gemma), luego × consultas. No es una sola tarifa.</td></tr>
+<tr><td>¿Por qué Gemma no es Gemini?</td><td>Son modelos distintos; usé Gemma 4 31B como alternativa de pago con precio público. No afirmo que Lovable use ninguno.</td></tr>
+<tr><td>¿Por qué 4.60 en clase y 0.28 en el suyo?</td><td>Tarifas distintas (2/10 vs 0.20/0.40); mismo 800/300. No es un error.</td></tr>
+<tr><td>¿Para qué dos contextos?</td><td>Para ver el efecto de recortar historial: comparo los tokens de ambos cuando tenga los conteos.</td></tr>
+<tr><td>¿Por qué hace falta evidencia manual?</td><td>La consigna pide conteos de tokenizador; los 800/300 iniciales son un ejemplo ficticio y los reales son 184 de entrada y 117 de salida.</td></tr>
+<tr><td>¿Qué no han medido?</td><td>El uso real (<code>usage</code>) de un modelo y la calidad de la respuesta con el contexto recortado.</td></tr>
+<tr><td>¿Qué modelo usa realmente Lovable?</td><td>No lo sé ni lo afirmo; mis modelos son alternativas con precio público.</td></tr>
+<tr><td>¿Quién paga?</td><td>La organización que ofrece el asistente (decisión simulada).</td></tr>
+<tr><td>¿Qué significa 25?</td><td>Presupuesto en USD; propongo bloquear nuevas consultas al llegar. No hay bloqueo real configurado.</td></tr>
+<tr><td>¿Cómo funciona desplegada sin API?</td><td>Es HTML estático: calcula en el navegador, sin red ni modelos.</td></tr>
+<tr><td>¿Los conteos son exactos?</td><td>No: la herramienta puede no ser el tokenizador de Gemma/Nemotron; se marca aproximado, costo incluido.</td></tr>
+</tbody></table>
+<h2>Con tus conteos reales (aproximados, GPT-5.x)</h2>
+<p>Entrada completa 184, recortada 137, salida 117. Costo por 1.000 llamadas: Gemma 0.0836 / 0.0742; Nemotron 0.3494 / 0.3259 (USD). Con 10.000: Gemma 0.836 / 0.742; Nemotron 3.494 / 3.259. Todo muy por debajo de USD 25. No se probó la calidad de la respuesta con el contexto recortado.</p>
+<section class="card"><h2>Tarjeta de 1 minuto</h2>
+<ol>
+<li><strong>Qué es:</strong> calculadora local de costo de tokens; los 800/300 son <strong>ejemplo ficticio</strong>.</li>
+<li><strong>Cuentas:</strong> Gemma 0.00028 por llamada; 1.000 = 0.28; 10.000 = 2.80. Nemotron 0.00106; 1.000 = 1.06; 10.000 = 10.60.</li>
+<li><strong>Tope:</strong> USD 25; Nemotron con 30.000 = 31.80 (excede). Recomiendo bloquear; es simulación.</li>
+<li><strong>Clase:</strong> 2/10 → 4.60 por 1.000 (tarifas distintas, no error).</li>
+<li><strong>Contextos:</strong> 749 vs 555 <strong>caracteres</strong>, no tokens.</li>
+<li><strong>Evidencia:</strong> 7 conteos manuales (184 completo → 137 recortado, ahorra 47 = 25.54 %); el costo es <strong>aproximado</strong> porque el tokenizador web puede no ser el del modelo.</li>
+<li><strong>Cierre:</strong> «Las tarifas son referencia de OpenRouter; no sé qué modelo usa Lovable y no inventé conteos.»</li>
+</ol></section>
+</body></html>
